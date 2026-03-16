@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="专业的奇门遁甲排盘工具，支持置闰法和拆补法，可离线使用">
+    <meta name="theme-color" content="#8b7355">
+    <title>易学排盘系统 - 乾辰文化</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- iOS 支持 -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="奇门排盘">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    
+    <link rel="stylesheet" href="qimen_three_column.css">
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <header class="top-nav">
+        <div class="nav-logo">
+            <div class="logo-stamp">乾辰</div>
+            <span class="logo-text">易学排盘系统</span>
+        </div>
+        <nav class="nav-tabs">
+            <button class="tab-btn active" data-tab="qimen">奇门遁甲</button>
+            <button class="tab-btn" data-tab="bazi">八字命理</button>
+            <button class="tab-btn" data-tab="liuren">大六壬</button>
+        </nav>
+    </header>
+
+    <!-- 三栏布局容器 -->
+    <div class="three-column-layout">
+        <!-- 左侧边栏 - 输入控制 -->
+        <aside class="left-sidebar">
+            <div class="sidebar-section">
+                <h3 class="section-title">起盘设置</h3>
+                
+                <div class="form-group">
+                    <label>公历日期</label>
+                    <div class="date-inputs">
+                        <input type="number" id="year" min="1900" max="2100" placeholder="年">
+                        <select id="month"></select>
+                        <select id="day"></select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>时辰</label>
+                    <select id="hour" class="full-width"></select>
+                </div>
+
+                <div class="form-group qimen-only">
+                    <label>起局方式</label>
+                    <select id="method" class="full-width">
+                        <option value="zhirun" selected>置闰法（转盘）</option>
+                        <option value="chaizhi">拆补法（转盘）</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="useSolarTime">
+                        <span>使用真太阳时校正</span>
+                    </label>
+                </div>
+
+                <div class="form-group" id="longitudeGroup" style="display: none;">
+                    <label>经度（东经为正）</label>
+                    <input type="number" id="longitude" step="0.1" value="120" placeholder="120.5">
+                    <small>北京120°，上海121.5°，广州113.3°</small>
+                </div>
+
+                <div class="button-group">
+                    <button id="nowBtn" class="btn btn-secondary">当前时间</button>
+                    <button id="calculateBtn" class="btn btn-primary">开始排盘</button>
+                </div>
+            </div>
+
+            <!-- 八字专用输入 -->
+            <div class="sidebar-section bazi-only" style="display: none;">
+                <h3 class="section-title">八字设置</h3>
+                
+                <div class="form-group">
+                    <label>性别</label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="gender" value="male" checked>
+                            <span>男</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="gender" value="female">
+                            <span>女</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>排盘类型</label>
+                    <select id="baziType" class="full-width">
+                        <option value="normal">普通排盘</option>
+                        <option value="dayun">大运排盘</option>
+                        <option value="liunian">流年排盘</option>
+                    </select>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 中间主内容区 - 排盘显示 -->
+        <main class="center-content">
+            <!-- 奇门遁甲排盘 -->
+            <div class="paipan-container qimen-paipan active">
+                <div class="paipan-header">
+                    <h2 class="paipan-title">奇门遁甲排盘</h2>
+                </div>
+                
+                <div class="pan-grid">
+                    <!-- 巽四宫 -->
+                    <div class="palace-box" data-palace="4">
+                        <div class="palace-title">巽四</div>
+                        <div class="palace-marks"></div>
+                        <div class="palace-main">
+                            <div class="main-star" data-type="star"></div>
+                            <div class="main-door" data-type="door"></div>
+                        </div>
+                        <div class="palace-stems">
+                            <div class="stem-row">
+                                <span class="stem-label" data-type="stem"></span>
+                                <span class="stem-value" data-type="god"></span>
+                                <span class="stem-extra" data-type="stem-extra"></span>
+                            </div>
+                            <div class="stem-row dipan-row">
+                                <span class="stem-value" data-type="dipan"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 离九宫 -->
+                    <div class="palace-box" data-palace="9">
+                        <div class="palace-title">离九</div>
+                        <div class="palace-marks"></div>
+                        <div class="palace-main">
+                            <div class="main-star" data-type="star"></div>
+                            <div class="main-door" data-type="door"></div>
+                        </div>
+                        <div class="palace-stems">
+                            <div class="stem-row">
+                                <span class="stem-label" data-type="stem"></span>
+                                <span class="stem-value" data-type="god"></span>
+                                <span class="stem-extra" data-type="stem-extra"></span>
+                            </div>
+                            <div class="stem-row dipan-row">
+                                <span class="stem-value" data-type="dipan"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 坤二宫 -->
+                    <div class="palace-box" data-palace="2">
+                        <div class="palace-title">坤二</div>
+                        <div class="palace-marks"></div>
+                        <div class="palace-main">
+                            <div class="main-star" data-type="star"></div>
+                            <div class="main-door" data-type="door"></div>
+                        </div>
+                        <div class="palace-stems">
+                            <div class="stem-row">
+                                <span class="stem-label" data-type="stem"></span>
+                                <span class="stem-value" data-type="god"></span>
+                                <span class="stem-extra" data-type="stem-extra"></span>
+                            </div>
+                            <div class="stem-row dipan-row">
+                                <span class="stem-value" data-type="dipan"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 震三宫 -->
+                    <div class="palace-box" data-palace="3">
+                        <div class="palace-title">震三</div>
+                        <div class="palace-marks"></div>
+                        <div class="palace-main">
+                            <div class="main-star" data-type="star"></div>
+                            <div class="main-door" data-type="door"></div>
+                        </div>
+                        <div class="palace-stems">
+                            <div class="stem-row">
+                                <span class="stem-label" data-type="stem"></span>
+                                <span class="stem-value" data-type="god"></span>
+                                <span class="stem-extra" data-type="stem-extra"></span>
+                            </div>
+                            <div class="stem-row dipan-row">
+                                <span class="stem-value" data-type="dipan"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 中五宫 -->
+                    <div class="palace-box center" data-palace="5">
+                        <div class="palace-title">中五</div>
+                        <div class="palace-marks"></div>
+                        <div class="palace-main">
+                            <div class="main-star" data-type="star"></div>
+                            <div class="main-door" data-type="door"></div>
+                        </div>
+                        <div class="palace-stems">
+                            <div class="stem-row">
+                                <span class="stem-label" data-type="stem"></span>
+                                <span class="stem-value" data-type="god"></span>
+                                <span class="stem-extra" data-type="stem-extra"></span>
+                            </div>
+                            <div class="stem-row dipan-row">
+                                <span class="stem-value" data-type="dipan"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 兑七宫 -->
+                    <div class="palace-box" data-palace="7">
+                        <div class="palace-title">兑七</div>
+                        <div class="palace-marks"></div>
+                        <div class="palace-main">
+                            <div class="main-star" data-type="star"></div>
+                            <div class="main-door" data-type="door"></div>
+                        </div>
+                        <div class="palace-stems">
+                            <div class="stem-row">
+                                <span class="stem-label" data-type="stem"></span>
+                                <span class="stem-value" data-type="god"></span>
+                                <span class="stem-extra" data-type="stem-extra"></span>
+                            </div>
+                            <div class="stem-row dipan-row">
+                                <span class="stem-value" data-type="dipan"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 艮八宫 -->
+                    <div class="palace-box" data-palace="8">
+                        <div class="palace-title">艮八</div>
+                        <div class="palace-marks"></div>
+                        <div class="palace-main">
+                            <div class="main-star" data-type="star"></div>
+                            <div class="main-door" data-type="door"></div>
+                        </div>
+                        <div class="palace-stems">
+                            <div class="stem-row">
+                                <span class="stem-label" data-type="stem"></span>
+                                <span class="stem-value" data-type="god"></span>
+                                <span class="stem-extra" data-type="stem-extra"></span>
+                            </div>
+                            <div class="stem-row dipan-row">
+                                <span class="stem-value" data-type="dipan"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 坎一宫 -->
+                    <div class="palace-box" data-palace="1">
+                        <div class="palace-title">坎一</div>
+                        <div class="palace-marks"></div>
+                        <div class="palace-main">
+                            <div class="main-star" data-type="star"></div>
+                            <div class="main-door" data-type="door"></div>
+                        </div>
+                        <div class="palace-stems">
+                            <div class="stem-row">
+                                <span class="stem-label" data-type="stem"></span>
+                                <span class="stem-value" data-type="god"></span>
+                                <span class="stem-extra" data-type="stem-extra"></span>
+                            </div>
+                            <div class="stem-row dipan-row">
+                                <span class="stem-value" data-type="dipan"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 乾六宫 -->
+                    <div class="palace-box" data-palace="6">
+                        <div class="palace-title">乾六</div>
+                        <div class="palace-marks"></div>
+                        <div class="palace-main">
+                            <div class="main-star" data-type="star"></div>
+                            <div class="main-door" data-type="door"></div>
+                        </div>
+                        <div class="palace-stems">
+                            <div class="stem-row">
+                                <span class="stem-label" data-type="stem"></span>
+                                <span class="stem-value" data-type="god"></span>
+                                <span class="stem-extra" data-type="stem-extra"></span>
+                            </div>
+                            <div class="stem-row dipan-row">
+                                <span class="stem-value" data-type="dipan"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 八字排盘 - 传统垂直堆叠 -->
+            <div class="paipan-container bazi-paipan" style="display: none;">
+                <!-- 宣纸背景纹理 -->
+                <div class="paper-texture"></div>
+                
+                <div class="bazi-ink-layout">
+                    <!-- 标题印章 -->
+                    <div class="bazi-header">
+                        <div class="ink-seal">命</div>
+                        <h2 class="bazi-title">八字命盤</h2>
+                        <div class="ink-seal">理</div>
+                    </div>
+                    
+                    <!-- 四柱网格主区域 -->
+                    <div class="sizhu-grid-container">
+                        <!-- 列标题 -->
+                        <div class="grid-header">
+                            <div class="grid-header-cell">年柱</div>
+                            <div class="grid-header-cell">月柱</div>
+                            <div class="grid-header-cell rizhu-header">日柱</div>
+                            <div class="grid-header-cell">时柱</div>
+                        </div>
+                        
+                        <!-- 网格主体 -->
+                        <div class="sizhu-grid">
+                            <!-- 年柱 -->
+                            <div class="grid-column">
+                                <div class="grid-cell shishen-cell">
+                                    <div class="cell-value shishen-value" id="nianShishen">偏印</div>
+                                </div>
+                                <div class="grid-cell gan-cell">
+                                    <div class="cell-value gan-value" id="nianGan">甲</div>
+                                </div>
+                                <div class="grid-cell zhi-cell">
+                                    <div class="cell-value zhi-value" id="nianZhi">子</div>
+                                </div>
+                                <div class="grid-cell canggan-cell">
+                                    <div class="cell-label">藏</div>
+                                    <div class="cell-value canggan-value" id="nianCanggan">癸</div>
+                                </div>
+                                <div class="grid-cell nayin-cell">
+                                    <div class="cell-value nayin-value" id="nianNayin">海中金</div>
+                                </div>
+                            </div>
+                            
+                            <!-- 月柱 -->
+                            <div class="grid-column">
+                                <div class="grid-cell shishen-cell">
+                                    <div class="cell-value shishen-value" id="yueShishen">正印</div>
+                                </div>
+                                <div class="grid-cell gan-cell">
+                                    <div class="cell-value gan-value" id="yueGan">乙</div>
+                                </div>
+                                <div class="grid-cell zhi-cell">
+                                    <div class="cell-value zhi-value" id="yueZhi">丑</div>
+                                </div>
+                                <div class="grid-cell canggan-cell">
+                                    <div class="cell-label">藏</div>
+                                    <div class="cell-value canggan-value" id="yueCanggan">己癸辛</div>
+                                </div>
+                                <div class="grid-cell nayin-cell">
+                                    <div class="cell-value nayin-value" id="yueNayin">海中金</div>
+                                </div>
+                            </div>
+                            
+                            <!-- 日柱（高亮） -->
+                            <div class="grid-column rizhu-column">
+                                <div class="grid-cell shishen-cell">
+                                    <div class="cell-value shishen-value rizhu-mark">日主</div>
+                                </div>
+                                <div class="grid-cell gan-cell">
+                                    <div class="cell-value gan-value" id="riGan">丙</div>
+                                </div>
+                                <div class="grid-cell zhi-cell">
+                                    <div class="cell-value zhi-value" id="riZhi">寅</div>
+                                </div>
+                                <div class="grid-cell canggan-cell">
+                                    <div class="cell-label">藏</div>
+                                    <div class="cell-value canggan-value" id="riCanggan">甲丙戊</div>
+                                </div>
+                                <div class="grid-cell nayin-cell">
+                                    <div class="cell-value nayin-value" id="riNayin">炉中火</div>
+                                </div>
+                            </div>
+                            
+                            <!-- 时柱 -->
+                            <div class="grid-column">
+                                <div class="grid-cell shishen-cell">
+                                    <div class="cell-value shishen-value" id="shiShishen">劫财</div>
+                                </div>
+                                <div class="grid-cell gan-cell">
+                                    <div class="cell-value gan-value" id="shiGan">丁</div>
+                                </div>
+                                <div class="grid-cell zhi-cell">
+                                    <div class="cell-value zhi-value" id="shiZhi">卯</div>
+                                </div>
+                                <div class="grid-cell canggan-cell">
+                                    <div class="cell-label">藏</div>
+                                    <div class="cell-value canggan-value" id="shiCanggan">乙</div>
+                                </div>
+                                <div class="grid-cell nayin-cell">
+                                    <div class="cell-value nayin-value" id="shiNayin">炉中火</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 大运区域 -->
+                    <div class="dayun-section">
+                        <div class="section-header">
+                            <div class="ink-brush-line"></div>
+                            <h3 class="section-title">大運流轉</h3>
+                            <div class="ink-brush-line"></div>
+                        </div>
+                        <div class="dayun-scroll" id="dayunList">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                    
+                    <!-- 五行统计 -->
+                    <div class="wuxing-section">
+                        <div class="section-header">
+                            <div class="ink-brush-line"></div>
+                            <h3 class="section-title">五行分布</h3>
+                            <div class="ink-brush-line"></div>
+                        </div>
+                        <div class="wuxing-grid">
+                            <div class="wuxing-item wuxing-mu">
+                                <div class="wuxing-icon">木</div>
+                                <div class="wuxing-count" id="muCount">0</div>
+                            </div>
+                            <div class="wuxing-item wuxing-huo">
+                                <div class="wuxing-icon">火</div>
+                                <div class="wuxing-count" id="huoCount">0</div>
+                            </div>
+                            <div class="wuxing-item wuxing-tu">
+                                <div class="wuxing-icon">土</div>
+                                <div class="wuxing-count" id="tuCount">0</div>
+                            </div>
+                            <div class="wuxing-item wuxing-jin">
+                                <div class="wuxing-icon">金</div>
+                                <div class="wuxing-count" id="jinCount">0</div>
+                            </div>
+                            <div class="wuxing-item wuxing-shui">
+                                <div class="wuxing-icon">水</div>
+                                <div class="wuxing-count" id="shuiCount">0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 大六壬排盘 -->
+            <div class="paipan-container liuren-paipan" style="display: none;">
+                <div class="paipan-header">
+                    <h2 class="paipan-title">大六壬排盘</h2>
+                </div>
+                <div class="placeholder-content">
+                    <p>大六壬排盘功能开发中...</p>
+                </div>
+            </div>
+        </main>
+
+        <!-- 右侧边栏 - 信息显示 -->
+        <aside class="right-sidebar">
+            <div class="sidebar-section">
+                <h3 class="section-title">盘局信息</h3>
+                <div class="info-list">
+                    <div class="info-item">
+                        <span class="info-label">阳历</span>
+                        <span id="yangliDate" class="info-value">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">农历</span>
+                        <span id="yinliDate" class="info-value">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">干支</span>
+                        <span id="ganzhi" class="info-value">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">节气</span>
+                        <span id="jieqi" class="info-value">-</span>
+                    </div>
+                    <div class="info-item highlight qimen-only">
+                        <span class="info-label">局数</span>
+                        <span id="jushu" class="info-value">-</span>
+                    </div>
+                    <div class="info-item qimen-only">
+                        <span class="info-label">旬首</span>
+                        <span id="xunshou" class="info-value">-</span>
+                    </div>
+                    <div class="info-item qimen-only">
+                        <span class="info-label">值符</span>
+                        <span id="zhifu" class="info-value">-</span>
+                    </div>
+                    <div class="info-item qimen-only">
+                        <span class="info-label">值使</span>
+                        <span id="zhishi" class="info-value">-</span>
+                    </div>
+                    <div class="info-item qimen-only">
+                        <span class="info-label">空亡</span>
+                        <span id="kongwang" class="info-value">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <h3 class="section-title">操作</h3>
+                <div class="action-buttons">
+                    <button class="btn btn-block btn-secondary" id="printBtn">打印排盘</button>
+                    <button class="btn btn-block btn-secondary" id="saveBtn">保存图片</button>
+                    <button class="btn btn-block btn-secondary" id="shareBtn">分享链接</button>
+                </div>
+            </div>
+
+            <div class="sidebar-section qimen-only">
+                <h3 class="section-title">排盘说明</h3>
+                <div class="tips-content">
+                    <p><strong>宫位布局：</strong></p>
+                    <p>• 上方：九星</p>
+                    <p>• 中间：八门</p>
+                    <p>• 下方：天盘干 + 八神 + 地盘干</p>
+                    <p><strong>特殊标记：</strong></p>
+                    <p>• 伏：伏吟 • 反：反吟</p>
+                    <p>• 墓：入墓 • 符：值符 • 使：值使</p>
+                </div>
+            </div>
+
+            <div class="sidebar-section bazi-only" style="display: none;">
+                <h3 class="section-title">AI命理分析</h3>
+                <button class="btn btn-block btn-primary" id="aiAnalyzeBtn" style="margin-bottom: 15px;">
+                    <span>🤖 AI智能解析</span>
+                </button>
+                <div id="aiAnalysisResult" class="ai-analysis-content" style="display: none;">
+                    <div class="ai-analysis-text"></div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- 加载动画 -->
+    <div class="loading" id="loading">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">正在排盘中...</div>
+    </div>
+
+    <script src="qimen_datetime.js"></script>
+    <script src="qimen_pro_script.js"></script>
+    <script src="bazi_knowledge_base.js"></script>
+    <script src="bazi_case_base.js"></script>
+    <script src="qimen_three_column.js"></script>
+    
+    <!-- PWA 安装提示和 Service Worker 注册 -->
+    <script>
+        // 注册 Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./service-worker.js')
+                    .then(registration => {
+                        console.log('Service Worker 注册成功:', registration.scope);
+                    })
+                    .catch(error => {
+                        console.log('Service Worker 注册失败:', error);
+                    });
+            });
+        }
+
+        // PWA 安装提示
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            
+            // 显示安装提示
+            showInstallPrompt();
+        });
+
+        function showInstallPrompt() {
+            // 创建安装提示横幅
+            const installBanner = document.createElement('div');
+            installBanner.id = 'install-banner';
+            installBanner.innerHTML = `
+                <div style="position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); 
+                            background: #8b7355; color: white; padding: 15px 25px; 
+                            border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+                            z-index: 10000; display: flex; align-items: center; gap: 15px;
+                            max-width: 90%; animation: slideUp 0.3s ease;">
+                    <span style="flex: 1;">📱 安装到主屏幕，像APP一样使用</span>
+                    <button onclick="installApp()" style="background: white; color: #8b7355; 
+                            border: none; padding: 8px 16px; border-radius: 5px; 
+                            font-weight: bold; cursor: pointer;">安装</button>
+                    <button onclick="closeInstallBanner()" style="background: transparent; 
+                            color: white; border: 1px solid white; padding: 8px 16px; 
+                            border-radius: 5px; cursor: pointer;">关闭</button>
+                </div>
+                <style>
+                    @keyframes slideUp {
+                        from { transform: translateX(-50%) translateY(100px); opacity: 0; }
+                        to { transform: translateX(-50%) translateY(0); opacity: 1; }
+                    }
+                </style>
+            `;
+            document.body.appendChild(installBanner);
+        }
+
+        function installApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('用户接受了安装');
+                    }
+                    deferredPrompt = null;
+                    closeInstallBanner();
+                });
+            }
+        }
+
+        function closeInstallBanner() {
+            const banner = document.getElementById('install-banner');
+            if (banner) {
+                banner.remove();
+            }
+        }
+
+        // 监听安装完成事件
+        window.addEventListener('appinstalled', () => {
+            console.log('PWA 已安装');
+            closeInstallBanner();
+        });
+    </script>
+</body>
+</html>
+

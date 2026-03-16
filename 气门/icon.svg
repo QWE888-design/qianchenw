@@ -1,0 +1,35 @@
+<svg width="512" height="512" xmlns="http://www.w3.org/2000/svg">
+  <!-- 背景 -->
+  <rect width="512" height="512" fill="#8b7355"/>
+  
+  <!-- 八卦图案 -->
+  <circle cx="256" cy="256" r="180" fill="none" stroke="#f5e6d3" stroke-width="3"/>
+  <circle cx="256" cy="256" r="150" fill="none" stroke="#f5e6d3" stroke-width="2"/>
+  
+  <!-- 中心太极 -->
+  <circle cx="256" cy="256" r="60" fill="#f5e6d3"/>
+  <path d="M 256 196 A 60 60 0 0 1 256 316 A 30 30 0 0 0 256 256 A 30 30 0 0 1 256 196" fill="#8b7355"/>
+  <circle cx="256" cy="226" r="8" fill="#8b7355"/>
+  <circle cx="256" cy="286" r="8" fill="#f5e6d3"/>
+  
+  <!-- 文字：奇门 -->
+  <text x="256" y="420" font-family="serif" font-size="80" font-weight="bold" 
+        fill="#f5e6d3" text-anchor="middle">奇门</text>
+  
+  <!-- 装饰线条 -->
+  <line x1="100" y1="256" x2="140" y2="256" stroke="#f5e6d3" stroke-width="3"/>
+  <line x1="372" y1="256" x2="412" y2="256" stroke="#f5e6d3" stroke-width="3"/>
+  <line x1="256" y1="100" x2="256" y2="140" stroke="#f5e6d3" stroke-width="3"/>
+  <line x1="256" y1="372" x2="256" y2="412" stroke="#f5e6d3" stroke-width="3"/>
+</svg>
+
+
+
+
+
+
+
+
+
+
+

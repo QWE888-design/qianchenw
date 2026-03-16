@@ -1,0 +1,38 @@
+{
+  "name": "奇门遁甲排盘系统",
+  "short_name": "奇门排盘",
+  "description": "专业的奇门遁甲排盘工具，支持置闰法和拆补法",
+  "start_url": "./qimen_three_column.html",
+  "display": "standalone",
+  "background_color": "#f5f5f5",
+  "theme_color": "#8b7355",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["lifestyle", "utilities"],
+  "lang": "zh-CN",
+  "dir": "ltr"
+}
+
+
+
+
+
+
+
+
+
+
+
